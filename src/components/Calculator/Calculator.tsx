@@ -1,228 +1,251 @@
+import { useState } from "react";
 
 import {
   Calculator as CalculatorIcon,
   History,
   Settings,
   Delete,
-  Sun,
-  Moon,
   Command,
-  Sparkles,
-  Clock3,
-  ChevronRight,
-  MoreHorizontal
+  Code2,
+  ArrowUpRight,
 } from "lucide-react";
 
+import { useCalculator } from "../../hooks/useCalculator";
+import ScientificButtons from "./ScientificButtons";
 const buttons = [
   ["AC", "±", "%", "÷"],
   ["7", "8", "9", "×"],
   ["4", "5", "6", "−"],
   ["1", "2", "3", "+"],
-  ["⌫", "0", ".", "="],
+  ["0", ".", "⌫", "="],
 ];
 
 export default function Calculator() {
+  const [scientificMode, setScientificMode] = useState(false);
+  const {
+    expression,
+    result,
+    handleInput,
+    handleScientificInput,
+    history,
+    clearHistory,
+    useHistoryItem,
+} = useCalculator();
+
   return (
     <main className="app-shell">
       <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-icon">
-            <CalculatorIcon size={23} />
+        <a className="brand" href="#" aria-label="Fancy Calculator home">
+          <div className="brand-mark">
+            <span>D</span>
+            <span>R</span>
           </div>
-          <div>
-            <h2>FANCY<span>.</span></h2>
+          <div className="brand-text">
+            <strong>FANCY<span>.</span></strong>
             <small>CALCULATOR</small>
           </div>
+        </a>
+
+        <div className="sidebar-section">
+          <span className="section-label">MENU</span>
+          <nav className="side-nav">
+            <button className="nav-item active" type="button">
+              <CalculatorIcon size={18} />
+              <span>Calculator</span>
+              <span className="active-indicator" />
+            </button>
+
+            <button className="nav-item" type="button">
+              <History size={18} />
+              <span>History</span>
+            </button>
+
+            <button className="nav-item" type="button">
+              <Settings size={18} />
+              <span>Settings</span>
+            </button>
+          </nav>
         </div>
 
-        <div className="sidebar-label">WORKSPACE</div>
-
-        <nav className="side-nav">
-          <button className="nav-item active">
-            <CalculatorIcon size={19} />
-            <span>Calculator</span>
-            <ChevronRight size={16} className="nav-arrow" />
-          </button>
-
-          <button className="nav-item">
-            <History size={19} />
-            <span>History</span>
-          </button>
-
-          <button className="nav-item">
-            <Settings size={19} />
-            <span>Settings</span>
-          </button>
-        </nav>
-
         <div className="sidebar-bottom">
-          <div className="pro-card">
-            <Sparkles size={20} />
-            <h3>Precision mode</h3>
-            <p>Designed for accurate calculations.</p>
-            <span>PRO EDITION</span>
-          </div>
+          <div className="sidebar-divider" />
+          <a
+            className="github-link"
+            href="https://github.com/codewithdusan"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <Code2 size={17} />
+            <span>GitHub</span>
+            <ArrowUpRight size={14} />
+          </a>
 
-          <div className="profile">
-            <div className="profile-avatar">FC</div>
-            <div>
-              <strong>Fancy User</strong>
-              <small>Personal workspace</small>
-            </div>
-            <MoreHorizontal size={19} />
+          <div className="sidebar-version">
+            <span className="version-dot" />
+            VERSION 1.0.0
           </div>
         </div>
       </aside>
 
       <section className="main-content">
         <header className="topbar">
-          <div>
-            <div className="breadcrumb">WORKSPACE / <span>CALCULATOR</span></div>
-            <h1>Calculator</h1>
+          <div className="page-heading">
+            <div className="breadcrumb">
+              HOME <span>/</span> <strong>CALCULATOR</strong>
+            </div>
+            <h1>Calculator<span>.</span></h1>
+            <p>A clean space for precise calculations.</p>
           </div>
 
-          <div className="topbar-actions">
-            <div className="status">
-              <span className="status-dot"></span>
-              SYSTEM ONLINE
+          <div className="topbar-right">
+            <div className="system-status">
+              <span className="status-dot" />
+              ALL SYSTEMS NORMAL
             </div>
-            <button className="icon-button" aria-label="Light mode">
-              <Sun size={19} />
-            </button>
-            <button className="icon-button selected" aria-label="Dark mode">
-              <Moon size={19} />
-            </button>
+            <div className="topbar-divider" />
+            <div className="topbar-avatar">DR</div>
           </div>
         </header>
 
-        <div className="calculator-layout">
-          <div className="calculator-panel">
-            <div className="panel-header">
+        <div className="workspace">
+          <section className="calculator-section">
+            <div className="section-topline">
               <div>
-                <span className="eyebrow">STANDARD MODE</span>
-                <h2>Let's calculate<span>.</span></h2>
+                <span className="eyebrow">01 / WORKSPACE</span>
+                <h2>Standard mode</h2>
               </div>
-              <button className="icon-button" aria-label="More options">
-                <MoreHorizontal size={20} />
-              </button>
+              <button
+  className="mode-label mode-toggle"
+  type="button"
+  onClick={() => setScientificMode((current) => !current)}
+>
+  {scientificMode ? "SCIENTIFIC" : "BASIC"}
+</button>
             </div>
 
-            <div className="display">
-              <div className="display-top">
-                <span>YOUR EXPRESSION</span>
-                <span className="display-mode">DEG</span>
+            <div className="calculator-card">
+              <div className="display">
+                <div className="display-meta">
+                  <span>EXPRESSION</span>
+                  <span className="display-indicator">
+                    <span />
+                    READY
+                  </span>
+                </div>
+
+                <div className="expression">{expression}</div>
+
+                <div className="display-bottom">
+                  <span className="result-label">RESULT</span>
+                  <strong>
+                    {result}
+                    <span className="cursor">_</span>
+                  </strong>
+                </div>
+              </div>
+              {scientificMode && (
+                  <ScientificButtons  onScientificInput={handleScientificInput}/>)}
+              <div className="keypad">
+                {buttons.flat().map((key, index) => (
+                  <button
+                    key={`${key}-${index}`}
+                    className={[
+                      "key",
+                      ["÷", "×", "−", "+"].includes(key) ? "operator" : "",
+                      key === "=" ? "equals" : "",
+                      key === "AC" ? "clear" : "",
+                      key === "⌫" ? "delete" : "",
+                    ].filter(Boolean).join(" ")}
+                    type="button"
+                    onClick={() => handleInput(key)}
+                  >
+                    {key === "⌫" ? <Delete size={19} /> : key}
+                  </button>
+                ))}
               </div>
 
-              <div className="expression">128 × 24</div>
-              <div className="result">
-                <span>=</span> 3,072
-              </div>
-
-              <div className="display-footer">
-                <span><span className="tiny-dot"></span> Ready for input</span>
-                <span>DECIMAL</span>
+              <div className="calculator-footer">
+                <div>
+                  <Command size={14} />
+                  <span>KEYBOARD SUPPORT</span>
+                </div>
+                <span>DECIMAL SYSTEM</span>
               </div>
             </div>
 
-            <div className="keypad">
-              {buttons.flat().map((key, index) => (
-                <button
-                  key={`${key}-${index}`}
-                  className={[
-                    "key",
-                    ["÷", "×", "−", "+"].includes(key) ? "operator" : "",
-                    key === "=" ? "equals" : "",
-                    key === "AC" ? "clear" : "",
-                    key === "⌫" ? "delete" : "",
-                  ].join(" ")}
-                >
-                  {key === "⌫" ? <Delete size={20} /> : key}
-                </button>
-              ))}
+            <div className="bottom-note">
+              <span className="note-line" />
+              <p>Simple interface. Powerful calculations.</p>
             </div>
+          </section>
 
-            <div className="keyboard-hint">
-              <Command size={14} />
-              <span>KEYBOARD SUPPORTED</span>
-              <span className="hint-right">PRESS ENTER TO CALCULATE</span>
-            </div>
+          
+<aside className="details-section">
+  <div className="details-heading">
+    <span className="eyebrow">02 / ACTIVITY</span>
+    <div className="history-heading">
+      <h3>History<span>.</span></h3>
+      {history.length > 0 && (
+        <button
+          className="clear-history"
+          type="button"
+          onClick={clearHistory}
+        >
+          CLEAR ALL
+        </button>
+      )}
+    </div>
+  </div>
+
+  <div className="history-list">
+    {history.length === 0 ? (
+      <div className="history-empty">
+        <History size={28} />
+        <h4>No calculations yet</h4>
+        <p>Your recent calculations will appear here.</p>
+      </div>
+    ) : (
+      history.map((item) => (
+        <button
+          className="history-item"
+          key={item.id}
+          type="button"
+          onClick={() => useHistoryItem(item)}
+        >
+          <div className="history-item-top">
+            <span>{item.time}</span>
+            <ArrowUpRight size={14} />
           </div>
+          <span className="history-expression">
+            {item.expression}
+          </span>
+          <strong className="history-result">
+            = {item.result}
+          </strong>
+        </button>
+      ))
+    )}
+  </div>
 
-          <aside className="right-panel">
-            <div className="info-card">
-              <div className="info-heading">
-                <div>
-                  <span className="eyebrow">OVERVIEW</span>
-                  <h3>Quick stats</h3>
-                </div>
-                <Sparkles size={19} />
-              </div>
+  <div className="tech-card">
+    <span className="eyebrow">BUILT WITH</span>
+    <div className="tech-tags">
+      <span>REACT</span>
+      <span>TYPESCRIPT</span>
+      <span>VITE</span>
+    </div>
+    <div className="tech-footer">
+      <span>FANCY CALCULATOR</span>
+      <span className="red-dot" />
+    </div>
+  </div>
+</aside>
 
-              <div className="stat-item">
-                <span>Today's calculations</span>
-                <strong>24</strong>
-              </div>
-              <div className="stat-item">
-                <span>Last calculation</span>
-                <strong>3,072</strong>
-              </div>
-              <div className="stat-item">
-                <span>Current precision</span>
-                <strong>12 digits</strong>
-              </div>
-            </div>
-
-            <div className="info-card history-card">
-              <div className="info-heading">
-                <div>
-                  <span className="eyebrow">RECENT ACTIVITY</span>
-                  <h3>Recent history</h3>
-                </div>
-                <History size={19} />
-              </div>
-
-              <div className="history-item">
-                <div>
-                  <span>128 × 24</span>
-                  <small>Just now</small>
-                </div>
-                <strong>3,072</strong>
-              </div>
-
-              <div className="history-item">
-                <div>
-                  <span>450 ÷ 9</span>
-                  <small>2 minutes ago</small>
-                </div>
-                <strong>50</strong>
-              </div>
-
-              <div className="history-item">
-                <div>
-                  <span>75 + 125</span>
-                  <small>5 minutes ago</small>
-                </div>
-                <strong>200</strong>
-              </div>
-
-              <button className="view-history">
-                View all history <ChevronRight size={15} />
-              </button>
-            </div>
-
-            <div className="tip-card">
-              <Sparkles size={20} />
-              <div>
-                <strong>Pro tip</strong>
-                <p>Use your keyboard for faster calculations.</p>
-              </div>
-            </div>
-          </aside>
         </div>
 
         <footer className="app-footer">
-          <span>FANCY CALCULATOR <span className="footer-red">●</span> VERSION 1.0</span>
-          <span><Clock3 size={13} /> BUILT FOR PRECISION</span>
+          <span>© 2026 FANCY CALCULATOR</span>
+          <span>DESIGNED WITH <strong>PRECISION</strong></span>
         </footer>
       </section>
     </main>
