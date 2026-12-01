@@ -28,6 +28,7 @@ const [historySearch, setHistorySearch] = useState("");
 const [theme, setTheme] = useState("dark");
 const [defaultScientific, setDefaultScientific] = useState(false);
   const {
+  hasUnclosedParenthesis,
   expression,
   liveResult,
   isThinking,
@@ -174,14 +175,16 @@ const [defaultScientific, setDefaultScientific] = useState(false);
                   <span className="result-label">RESULT</span>
                   <strong
   className={
-    liveResult === "Error"
-      ? "error-result"
-      : liveResult === "Finish it..."
-      ? "incomplete-result"
-      : isThinking
-      ? "thinking-result"
-      : ""
-  }
+  liveResult === "Error"
+    ? "error-result"
+    : liveResult === "Finish it..."
+    ? "incomplete-result"
+    : liveResult === "Close the parenthesis..."
+    ? "parenthesis-result"
+    : isThinking
+    ? "thinking-result"
+    : ""
+}
 >
   {isThinking ? "Thinking..." : liveResult}
 </strong>
@@ -232,8 +235,9 @@ const [defaultScientific, setDefaultScientific] = useState(false);
       </div>
 
       <ScientificButtons
-        onScientificInput={handleScientificInput}
-      />
+  onScientificInput={handleScientificInput}
+  hasUnclosedParenthesis={hasUnclosedParenthesis}
+/>
     </motion.div>
   )}
 </AnimatePresence>

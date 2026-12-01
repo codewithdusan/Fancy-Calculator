@@ -1444,3 +1444,14 @@ button {
     opacity: 1;
   }
 }
+.parenthesis-result {
+  color: #ffb84d;
+  font-size: 15px;
+}
+.scientific-key.parenthesis-highlight {
+  border-color: #ff2638;
+  background: rgba(255, 38, 56, 0.2);
+  color: #ff5965;
+  font-weight: 800;
+  box-shadow: 0 0 12px rgba(255, 38, 56, 0.2);
+}

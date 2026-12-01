@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 
 type ScientificButtonsProps = {
   onScientificInput: (value: string) => void;
+  hasUnclosedParenthesis: boolean;
 };
 
 const scientificButtons = [
@@ -35,6 +36,7 @@ const scientificButtons = [
 
 export default function ScientificButtons({
   onScientificInput,
+  hasUnclosedParenthesis,
 }: ScientificButtonsProps) {
   const [tooltip, setTooltip] = useState<{
     name: string;
@@ -100,7 +102,11 @@ export default function ScientificButtons({
           >
             <button
               type="button"
-              className="scientific-key"
+              className={`scientific-key ${
+  button.value === ")" && hasUnclosedParenthesis
+    ? "parenthesis-highlight"
+    : ""
+}`}
               onClick={() => onScientificInput(button.value)}
               aria-label={`${button.name}: ${button.description}`}
             >

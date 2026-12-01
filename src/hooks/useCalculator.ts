@@ -249,10 +249,23 @@ useEffect(() => {
 
   const normalized = expression.trim();
 
-  const incompleteExpression =
+  const openParentheses =
+  (normalized.match(/\(/g) || []).length;
+
+const closeParentheses =
+  (normalized.match(/\)/g) || []).length;
+
+const hasUnclosedParenthesis =
+  openParentheses > closeParentheses;
+
+const incompleteExpression =
   /[+\-−×÷*/^.]$/.test(normalized) ||
-  /(?:sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|sqrt|log10|log)\($/i.test(normalized) ||
   /\($/.test(normalized);
+  if (hasUnclosedParenthesis && !incompleteExpression) {
+  setLiveResult("Close the parenthesis...");
+  setIsThinking(false);
+  return;
+}
 
   if (incompleteExpression) {
     setLiveResult("Finish it...");
@@ -272,6 +285,9 @@ useEffect(() => {
   return () => clearTimeout(timeout);
 }, [expression, calculate]);
   return {
+    hasUnclosedParenthesis:
+  (expression.match(/\(/g) || []).length >
+  (expression.match(/\)/g) || []).length,
     liveResult,
     isThinking,
     expression,
