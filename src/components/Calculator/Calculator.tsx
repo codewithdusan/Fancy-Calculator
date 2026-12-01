@@ -12,6 +12,7 @@ import {
 
 import { useCalculator } from "../../hooks/useCalculator";
 import ScientificButtons from "./ScientificButtons";
+import { AnimatePresence, motion } from "motion/react";
 const buttons = [
   ["AC", "±", "%", "÷"],
   ["7", "8", "9", "×"],
@@ -22,6 +23,10 @@ const buttons = [
 
 export default function Calculator() {
   const [scientificMode, setScientificMode] = useState(false);
+  const [activePage, setActivePage] = useState("calculator");
+const [historySearch, setHistorySearch] = useState("");
+const [theme, setTheme] = useState("dark");
+const [defaultScientific, setDefaultScientific] = useState(false);
   const {
     expression,
     result,
@@ -33,12 +38,11 @@ export default function Calculator() {
 } = useCalculator();
 
   return (
-    <main className="app-shell">
+    <main className={`app-shell ${theme === "light" ? "light-theme" : ""}`}>
       <aside className="sidebar">
         <a className="brand" href="#" aria-label="Fancy Calculator home">
           <div className="brand-mark">
-            <span>D</span>
-            <span>R</span>
+              <img src="/dr-logo.png" alt="DR Logo" />
           </div>
           <div className="brand-text">
             <strong>FANCY<span>.</span></strong>
@@ -49,21 +53,35 @@ export default function Calculator() {
         <div className="sidebar-section">
           <span className="section-label">MENU</span>
           <nav className="side-nav">
-            <button className="nav-item active" type="button">
-              <CalculatorIcon size={18} />
-              <span>Calculator</span>
-              <span className="active-indicator" />
-            </button>
+            <button
+  className={`nav-item ${activePage === "calculator" ? "active" : ""}`}
+  type="button"
+  onClick={() => setActivePage("calculator")}
+>
+  <CalculatorIcon size={18} />
+  <span>Calculator</span>
+  {activePage === "calculator" && <span className="active-indicator" />}
+</button>
 
-            <button className="nav-item" type="button">
-              <History size={18} />
-              <span>History</span>
-            </button>
+<button
+  className={`nav-item ${activePage === "history" ? "active" : ""}`}
+  type="button"
+  onClick={() => setActivePage("history")}
+>
+  <History size={18} />
+  <span>History</span>
+  {activePage === "history" && <span className="active-indicator" />}
+</button>
 
-            <button className="nav-item" type="button">
-              <Settings size={18} />
-              <span>Settings</span>
-            </button>
+<button
+  className={`nav-item ${activePage === "settings" ? "active" : ""}`}
+  type="button"
+  onClick={() => setActivePage("settings")}
+>
+  <Settings size={18} />
+  <span>Settings</span>
+  {activePage === "settings" && <span className="active-indicator" />}
+</button>
           </nav>
         </div>
 
@@ -107,20 +125,34 @@ export default function Calculator() {
           </div>
         </header>
 
-        <div className="workspace">
+        {activePage === "calculator" && (
+  <div className="workspace">
           <section className="calculator-section">
             <div className="section-topline">
               <div>
                 <span className="eyebrow">01 / WORKSPACE</span>
                 <h2>Standard mode</h2>
               </div>
-              <button
-  className="mode-label mode-toggle"
-  type="button"
-  onClick={() => setScientificMode((current) => !current)}
->
-  {scientificMode ? "SCIENTIFIC" : "BASIC"}
-</button>
+              <div className="calculator-mode-switch">
+  <button
+    type="button"
+    className={`mode-option ${!scientificMode ? "active" : ""}`}
+    onClick={() => setScientificMode(false)}
+  >
+    <CalculatorIcon size={15} />
+    <span>Basic</span>
+  </button>
+
+  <button
+    type="button"
+    className={`mode-option ${scientificMode ? "active" : ""}`}
+    onClick={() => setScientificMode(true)}
+  >
+    <Command size={15} />
+    <span>Scientific</span>
+    <span className="mode-new">PRO</span>
+  </button>
+</div>
             </div>
 
             <div className="calculator-card">
@@ -137,14 +169,41 @@ export default function Calculator() {
 
                 <div className="display-bottom">
                   <span className="result-label">RESULT</span>
-                  <strong>
-                    {result}
-                    <span className="cursor">_</span>
-                  </strong>
+                  <strong>{result}</strong>
                 </div>
               </div>
-              {scientificMode && (
-                  <ScientificButtons  onScientificInput={handleScientificInput}/>)}
+              <AnimatePresence initial={false}>
+  {scientificMode && (
+    <motion.div
+      key="scientific-panel"
+      className="scientific-panel-wrapper"
+      initial={{ opacity: 0, height: 0, y: -12 }}
+      animate={{ opacity: 1, height: "auto", y: 0 }}
+      exit={{ opacity: 0, height: 0, y: -12 }}
+      transition={{
+        duration: 0.4,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      style={{ overflow: "hidden" }}
+    >
+      <div className="scientific-panel-heading">
+        <div>
+          <span className="scientific-eyebrow">ADVANCED MODE</span>
+          <h3>Scientific functions</h3>
+        </div>
+
+        <span className="new-badge">
+          <span className="new-badge-dot" />
+          NEW
+        </span>
+      </div>
+
+      <ScientificButtons
+        onScientificInput={handleScientificInput}
+      />
+    </motion.div>
+  )}
+</AnimatePresence>
               <div className="keypad">
                 {buttons.flat().map((key, index) => (
                   <button
@@ -240,13 +299,177 @@ export default function Calculator() {
     </div>
   </div>
 </aside>
+</div>
+)}
 
+{activePage === "history" && (
+  <section className="page-panel history-page">
+    <div className="page-panel-heading">
+      <div>
+        <span className="eyebrow">02 / ACTIVITY</span>
+        <h2>Calculation history<span>.</span></h2>
+        <p>Review and manage your previous calculations.</p>
+      </div>
+
+      <span className="history-count">
+        {history.length} {history.length === 1 ? "RECORD" : "RECORDS"}
+      </span>
+    </div>
+
+    <div className="history-toolbar">
+      <input
+        type="text"
+        placeholder="Search calculations..."
+        value={historySearch}
+        onChange={(e) => setHistorySearch(e.target.value)}
+      />
+
+      {history.length > 0 && (
+        <button
+          className="clear-history"
+          type="button"
+          onClick={clearHistory}
+        >
+          CLEAR ALL
+        </button>
+      )}
+    </div>
+
+    <div className="full-history-list">
+      {history.filter((item) =>
+        `${item.expression} ${item.result}`
+          .toLowerCase()
+          .includes(historySearch.toLowerCase())
+      ).length === 0 ? (
+        <div className="history-empty">
+          <History size={30} />
+          <h4>No calculations found</h4>
+          <p>Try another search or perform a new calculation.</p>
+        </div>
+      ) : (
+        history
+          .filter((item) =>
+            `${item.expression} ${item.result}`
+              .toLowerCase()
+              .includes(historySearch.toLowerCase())
+          )
+          .map((item) => (
+            <button
+              className="full-history-item"
+              key={item.id}
+              type="button"
+              onClick={() => {
+                useHistoryItem(item);
+                setActivePage("calculator");
+              }}
+            >
+              <div>
+                <span className="history-item-time">{item.time}</span>
+                <strong>{item.expression}</strong>
+              </div>
+
+              <div className="full-history-result">
+                <span>= {item.result}</span>
+                <ArrowUpRight size={17} />
+              </div>
+            </button>
+          ))
+      )}
+    </div>
+  </section>
+)}
+
+{activePage === "settings" && (
+  <section className="page-panel settings-page">
+    <div className="page-panel-heading">
+      <div>
+        <span className="eyebrow">03 / PREFERENCES</span>
+        <h2>Settings<span>.</span></h2>
+        <p>Customize your calculator experience.</p>
+      </div>
+    </div>
+
+    <div className="settings-group">
+      <div className="settings-group-heading">
+        <h3>Appearance</h3>
+        <span>PERSONALIZATION</span>
+      </div>
+
+      <div className="setting-item">
+        <div className="setting-description">
+          <strong>Interface theme</strong>
+          <p>Choose your preferred application appearance.</p>
         </div>
 
-        <footer className="app-footer">
-          <span>© 2026 FANCY CALCULATOR</span>
-          <span>DESIGNED WITH <strong>PRECISION</strong></span>
-        </footer>
+        <div className="setting-options">
+          <button
+            type="button"
+            className={theme === "dark" ? "selected" : ""}
+            onClick={() => setTheme("dark")}
+          >
+            Dark
+          </button>
+
+          <button
+            type="button"
+            className={theme === "light" ? "selected" : ""}
+            onClick={() => setTheme("light")}
+          >
+            Light
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div className="settings-group">
+      <div className="settings-group-heading">
+        <h3>Calculator preferences</h3>
+        <span>WORKSPACE</span>
+      </div>
+
+      <div className="setting-item">
+        <div className="setting-description">
+          <strong>Default calculator mode</strong>
+          <p>Choose which calculator mode opens by default.</p>
+        </div>
+
+        <div className="setting-options">
+          <button
+            type="button"
+            className={!defaultScientific ? "selected" : ""}
+            onClick={() => {
+              setDefaultScientific(false);
+              setScientificMode(false);
+            }}
+          >
+            Basic
+          </button>
+
+          <button
+            type="button"
+            className={defaultScientific ? "selected" : ""}
+            onClick={() => {
+              setDefaultScientific(true);
+              setScientificMode(true);
+            }}
+          >
+            Scientific
+          </button>
+        </div>
+      </div>
+    </div>
+
+        <div className="settings-footer">
+      <span className="red-dot" />
+      FANCY CALCULATOR · PERSONAL SETTINGS
+    </div>
+  </section>
+)}
+
+<footer className="app-footer">
+  <span>© 2026 FANCY CALCULATOR</span>
+  <span>DESIGNED BY <strong>DUSAN RISTIC</strong></span>
+</footer>
       </section>
     </main>
   );
