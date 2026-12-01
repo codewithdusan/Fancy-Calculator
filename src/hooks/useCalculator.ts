@@ -12,7 +12,10 @@ export type HistoryItem = {
 export function useCalculator() {
   const [expression, setExpression] = useState("0");
   const [result, setResult] = useState("0");
+  const [liveResult, setLiveResult] = useState("0");
+  const [isThinking, setIsThinking] = useState(false);
   const [isCalculated, setIsCalculated] = useState(false);
+  const [angleMode, setAngleMode] = useState<"DEG" | "RAD">("DEG");
   const [history, setHistory] = useState<HistoryItem[]>(() => {
   try {
     const savedHistory = localStorage.getItem("fancy-calculator-history");
@@ -31,12 +34,27 @@ const calculate = useCallback((value: string) => {
       .replace(/÷/g, "/")
       .replace(/−/g, "-");
 
-    const scope = {
-      Ans: Number(result),
-      sin: (x: number) => Math.sin((x * Math.PI) / 180),
-      cos: (x: number) => Math.cos((x * Math.PI) / 180),
-      tan: (x: number) => Math.tan((x * Math.PI) / 180),
-    };
+   const toRadians = (x: number) =>
+  angleMode === "DEG" ? (x * Math.PI) / 180 : x;
+
+const toAngle = (x: number) =>
+  angleMode === "DEG" ? (x * 180) / Math.PI : x;
+
+const scope = {
+  Ans: Number(result),
+
+  sin: (x: number) => Math.sin(toRadians(x)),
+  cos: (x: number) => Math.cos(toRadians(x)),
+  tan: (x: number) => Math.tan(toRadians(x)),
+
+  asin: (x: number) => toAngle(Math.asin(x)),
+  acos: (x: number) => toAngle(Math.acos(x)),
+  atan: (x: number) => toAngle(Math.atan(x)),
+
+  sinh: (x: number) => Math.sinh(x),
+  cosh: (x: number) => Math.cosh(x),
+  tanh: (x: number) => Math.tanh(x),
+};
 
     const answer = evaluate(normalized, scope);
 
@@ -48,7 +66,7 @@ const calculate = useCallback((value: string) => {
   } catch {
     return "Error";
   }
-}, [result]);
+}, [result, angleMode]);
 
 
   const handleInput = useCallback(
@@ -222,7 +240,40 @@ useEffect(() => {
     JSON.stringify(history)
   );
 }, [history]);
+useEffect(() => {
+  if (!expression || expression === "0") {
+    setLiveResult("0");
+    setIsThinking(false);
+    return;
+  }
+
+  const normalized = expression.trim();
+
+  const incompleteExpression =
+  /[+\-−×÷*/^.]$/.test(normalized) ||
+  /(?:sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|sqrt|log10|log)\($/i.test(normalized) ||
+  /\($/.test(normalized);
+
+  if (incompleteExpression) {
+    setLiveResult("Finish it...");
+    setIsThinking(false);
+    return;
+  }
+
+  setIsThinking(true);
+
+  const timeout = setTimeout(() => {
+    const answer = calculate(expression);
+
+    setLiveResult(answer);
+    setIsThinking(false);
+  }, 1000);
+
+  return () => clearTimeout(timeout);
+}, [expression, calculate]);
   return {
+    liveResult,
+    isThinking,
     expression,
     result,
     handleInput,
@@ -231,5 +282,7 @@ useEffect(() => {
     clearHistory,
     useHistoryItem,
     handleScientificInput,
+    angleMode,
+    setAngleMode,
   };
 }

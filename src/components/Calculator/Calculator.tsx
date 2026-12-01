@@ -28,13 +28,16 @@ const [historySearch, setHistorySearch] = useState("");
 const [theme, setTheme] = useState("dark");
 const [defaultScientific, setDefaultScientific] = useState(false);
   const {
-    expression,
-    result,
-    handleInput,
-    handleScientificInput,
-    history,
-    clearHistory,
-    useHistoryItem,
+  expression,
+  liveResult,
+  isThinking,
+  handleInput,
+  handleScientificInput,
+  history,
+  clearHistory,
+  useHistoryItem,
+  angleMode,
+  setAngleMode,
 } = useCalculator();
 
   return (
@@ -169,7 +172,19 @@ const [defaultScientific, setDefaultScientific] = useState(false);
 
                 <div className="display-bottom">
                   <span className="result-label">RESULT</span>
-                  <strong>{result}</strong>
+                  <strong
+  className={
+    liveResult === "Error"
+      ? "error-result"
+      : liveResult === "Finish it..."
+      ? "incomplete-result"
+      : isThinking
+      ? "thinking-result"
+      : ""
+  }
+>
+  {isThinking ? "Thinking..." : liveResult}
+</strong>
                 </div>
               </div>
               <AnimatePresence initial={false}>
@@ -188,9 +203,27 @@ const [defaultScientific, setDefaultScientific] = useState(false);
     >
       <div className="scientific-panel-heading">
         <div>
-          <span className="scientific-eyebrow">ADVANCED MODE</span>
-          <h3>Scientific functions</h3>
-        </div>
+  <span className="scientific-eyebrow">ADVANCED MODE</span>
+  <h3>Scientific functions</h3>
+</div>
+
+<div className="angle-mode-switch">
+  <button
+    type="button"
+    className={angleMode === "DEG" ? "active" : ""}
+    onClick={() => setAngleMode("DEG")}
+  >
+    DEG
+  </button>
+
+  <button
+    type="button"
+    className={angleMode === "RAD" ? "active" : ""}
+    onClick={() => setAngleMode("RAD")}
+  >
+    RAD
+  </button>
+</div>
 
         <span className="new-badge">
           <span className="new-badge-dot" />

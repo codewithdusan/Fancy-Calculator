@@ -869,9 +869,19 @@ button {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 9px;
   margin-bottom: 16px;
+  position: relative;
+  z-index: 30;
+  overflow: visible;
+}
+
+.scientific-key-wrapper {
+  position: relative;
+  width: 100%;
+  min-width: 0;
 }
 
 .scientific-key {
+  width: 100%;
   min-height: 43px;
   display: flex;
   align-items: center;
@@ -1315,5 +1325,122 @@ button {
 
   .settings-group {
     padding: 18px;
+  }
+}
+
+.scientific-key-wrapper {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+}
+
+.scientific-key-wrapper .scientific-key {
+  width: 100%;
+  min-width: 0;
+}
+
+
+.floating-tooltip {
+  width: 230px;
+  padding: 13px 15px;
+  background: #171719;
+  border: 1px solid rgba(255, 38, 56, 0.5);
+  border-radius: 10px;
+  color: #fff;
+  text-align: left;
+  z-index: 999999;
+  pointer-events: none;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
+  animation: tooltipFade 0.15s ease;
+}
+
+.floating-tooltip strong {
+  display: block;
+  color: #ff5965;
+  font-size: 12px;
+  margin-bottom: 7px;
+}
+
+.floating-tooltip p {
+  margin: 0;
+  color: #c0b8bb;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+@keyframes tooltipFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.angle-mode-switch {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid rgba(255, 38, 56, 0.2);
+  border-radius: 9px;
+  background: rgba(255, 38, 56, 0.04);
+}
+
+.angle-mode-switch button {
+  min-width: 48px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #888;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.angle-mode-switch button.active {
+  background: #ff2638;
+  color: white;
+  box-shadow: 0 3px 10px rgba(255, 38, 56, 0.2);
+}
+
+.angle-mode-switch button:hover:not(.active) {
+  color: #ff5965;
+}
+.thinking-result {
+  color: #ff5965;
+  animation: thinkingPulse 0.8s ease-in-out infinite;
+}
+
+@keyframes thinkingPulse {
+  0%, 100% {
+    opacity: 0.4;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+.incomplete-result {
+  color: #ffb84d;
+}
+
+.error-result {
+  color: #ff2638;
+}
+
+.thinking-result {
+  color: #ff5965;
+  animation: thinkingPulse 0.8s ease-in-out infinite;
+}
+
+@keyframes thinkingPulse {
+  0%, 100% {
+    opacity: 0.4;
+  }
+
+  50% {
+    opacity: 1;
   }
 }
