@@ -12,6 +12,7 @@ export type HistoryItem = {
 export function useCalculator() {
   const [expression, setExpression] = useState("0");
   const [result, setResult] = useState("0");
+  const [memory, setMemory] = useState(0);
   const [liveResult, setLiveResult] = useState("0");
   const [isThinking, setIsThinking] = useState(false);
   const [isCalculated, setIsCalculated] = useState(false);
@@ -190,50 +191,107 @@ const handleScientificInput = useCallback((value: string) => {
   const clearHistory = useCallback(() => {
     setHistory([]);
   }, []);
+const memoryClear = useCallback(() => {
+  setMemory(0);
+}, []);
 
+const memoryRecall = useCallback(() => {
+  setExpression(memory.toString());
+  setResult(memory.toString());
+  setIsCalculated(false);
+}, [memory]);
+
+const memoryStore = useCallback(() => {
+  const answer = calculate(expression);
+
+  if (answer !== "Error") {
+    setMemory(Number(answer));
+  }
+}, [calculate, expression]);
+
+const memoryAdd = useCallback(() => {
+  const answer = calculate(expression);
+
+  if (answer !== "Error") {
+    setMemory((current) => current + Number(answer));
+  }
+}, [calculate, expression]);
+
+const memorySubtract = useCallback(() => {
+  const answer = calculate(expression);
+
+  if (answer !== "Error") {
+    setMemory((current) => current - Number(answer));
+  }
+}, [calculate, expression]);
   const useHistoryItem = useCallback((item: HistoryItem) => {
     setExpression(item.result);
     setResult(item.result);
     setIsCalculated(true);
   }, []);
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      const key = event.key;
+  
+useEffect(() => {
+  const handleKeyDown = (event: KeyboardEvent) => {
+    const target = event.target as HTMLElement;
 
-      if (/^[0-9]$/.test(key)) {
-        handleInput(key);
-        return;
-      }
+if (
+  target instanceof HTMLInputElement ||
+  target instanceof HTMLTextAreaElement ||
+  target.isContentEditable
+) {
+  return;
+}
+    const key = event.key.toLowerCase();
 
-      const keyMap: Record<string, string> = {
-        "*": "×",
-        "/": "÷",
-        "-": "−",
-        "+": "+",
-        ".": ".",
-        ",": ".",
-        Enter: "=",
-        "=": "=",
-        Backspace: "⌫",
-        Escape: "AC",
-        "%": "%",
-      };
-
-      const mappedKey = keyMap[key];
-
-      if (mappedKey) {
-        event.preventDefault();
-        handleInput(mappedKey);
-      }
+    const scientificKeys: Record<string, string> = {
+      s: "sin(",
+      c: "cos(",
+      t: "tan(",
+      p: "pi",
+      e: "e",
     };
 
-    window.addEventListener("keydown", handleKeyDown);
+    if (scientificKeys[key]) {
+      event.preventDefault();
+      handleScientificInput(scientificKeys[key]);
+      return;
+    }
 
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
+    const keyMap: Record<string, string> = {
+      "*": "×",
+      "/": "÷",
+      "-": "−",
+      "+": "+",
+      ".": ".",
+      ",": ".",
+      Enter: "=",
+      "=": "=",
+      Backspace: "⌫",
+      Escape: "AC",
+      "%": "%",
+      "(": "(",
+      ")": ")",
     };
-  }, [handleInput]);
+
+    if (/^[0-9]$/.test(key)) {
+      handleInput(key);
+      return;
+    }
+
+    if (keyMap[event.key]) {
+      event.preventDefault();
+      handleInput(keyMap[event.key]);
+    }
+  };
+
+  window.addEventListener("keydown", handleKeyDown);
+
+  return () => {
+    window.removeEventListener("keydown", handleKeyDown);
+  };
+}, [handleInput, handleScientificInput]);
+
 useEffect(() => {
   localStorage.setItem(
     "fancy-calculator-history",
@@ -300,5 +358,11 @@ const incompleteExpression =
     handleScientificInput,
     angleMode,
     setAngleMode,
+    memory,
+    memoryClear,
+    memoryRecall,
+    memoryStore,
+    memoryAdd,
+    memorySubtract,
   };
 }

@@ -1,5 +1,4 @@
-import { useState } from "react";
-
+import { useEffect, useState } from "react";
 import {
   Calculator as CalculatorIcon,
   History,
@@ -8,11 +7,13 @@ import {
   Command,
   Code2,
   ArrowUpRight,
+  ArrowLeftRight,
 } from "lucide-react";
 
 import { useCalculator } from "../../hooks/useCalculator";
 import ScientificButtons from "./ScientificButtons";
 import { AnimatePresence, motion } from "motion/react";
+import UnitConverter from "../UnitConverter/UnitConverter";
 const buttons = [
   ["AC", "±", "%", "÷"],
   ["7", "8", "9", "×"],
@@ -25,9 +26,42 @@ export default function Calculator() {
   const [scientificMode, setScientificMode] = useState(false);
   const [activePage, setActivePage] = useState("calculator");
 const [historySearch, setHistorySearch] = useState("");
+const [unitHistory, setUnitHistory] = useState<string[]>([]);
+
+
+useEffect(() => {
+  try {
+    const savedHistory = localStorage.getItem("conversionHistory");
+    const parsedHistory = savedHistory
+      ? JSON.parse(savedHistory)
+      : [];
+
+    setUnitHistory(
+      Array.isArray(parsedHistory)
+        ? parsedHistory.filter(
+            (item): item is string => typeof item === "string"
+          )
+        : []
+    );
+  } catch {
+    setUnitHistory([]);
+  }
+}, [activePage]);
+
+
+const clearUnitHistory = () => {
+  localStorage.removeItem("conversionHistory");
+  setUnitHistory([]);
+};
 const [theme, setTheme] = useState("dark");
 const [defaultScientific, setDefaultScientific] = useState(false);
   const {
+  memory,
+  memoryClear,
+  memoryRecall,
+  memoryStore,
+  memoryAdd,
+  memorySubtract,
   hasUnclosedParenthesis,
   expression,
   liveResult,
@@ -66,7 +100,15 @@ const [defaultScientific, setDefaultScientific] = useState(false);
   <span>Calculator</span>
   {activePage === "calculator" && <span className="active-indicator" />}
 </button>
-
+<button
+  className={`nav-item ${activePage === "converter" ? "active" : ""}`}
+  type="button"
+  onClick={() => setActivePage("converter")}
+>
+  <ArrowLeftRight size={18} />
+  <span>Unit Converter</span>
+  {activePage === "converter" && <span className="active-indicator" />}
+</button>
 <button
   className={`nav-item ${activePage === "history" ? "active" : ""}`}
   type="button"
@@ -104,34 +146,42 @@ const [defaultScientific, setDefaultScientific] = useState(false);
 
           <div className="sidebar-version">
             <span className="version-dot" />
-            VERSION 1.0.0
+            VERSION 1.1.0
           </div>
         </div>
       </aside>
 
       <section className="main-content">
         <header className="topbar">
-          <div className="page-heading">
-            <div className="breadcrumb">
-              HOME <span>/</span> <strong>CALCULATOR</strong>
-            </div>
-            <h1>Calculator<span>.</span></h1>
-            <p>A clean space for precise calculations.</p>
-          </div>
+  <div className="page-heading">
+    <div className="breadcrumb">
+      HOME <span>/</span> <strong>CALCULATOR</strong>
+    </div>
+    <h1>Calculator<span>.</span></h1>
+    <p>A clean space for precise calculations.</p>
+  </div>
 
-          <div className="topbar-right">
-            <div className="system-status">
-              <span className="status-dot" />
-              ALL SYSTEMS NORMAL
-            </div>
-            <div className="topbar-divider" />
-            <div className="topbar-avatar">DR</div>
-          </div>
-        </header>
+  <div className="header-christmas">
+    <img
+      src="/christmas-banner.png"
+      alt="Merry Christmas and Happy New Year"
+    />
+  </div>
+
+  <div className="topbar-right">
+    <div className="system-status">
+      <span className="status-dot" />
+      ALL SYSTEMS NORMAL
+    </div>
+    <div className="topbar-divider" />
+    <div className="topbar-avatar">DR</div>
+  </div>
+</header>
 
         {activePage === "calculator" && (
   <div className="workspace">
           <section className="calculator-section">
+
             <div className="section-topline">
               <div>
                 <span className="eyebrow">01 / WORKSPACE</span>
@@ -173,6 +223,9 @@ const [defaultScientific, setDefaultScientific] = useState(false);
 
                 <div className="display-bottom">
                   <span className="result-label">RESULT</span>
+                  {memory !== 0 && (
+    <span className="memory-indicator">M</span>
+  )}
                   <strong
   className={
   liveResult === "Error"
@@ -189,6 +242,13 @@ const [defaultScientific, setDefaultScientific] = useState(false);
   {isThinking ? "Thinking..." : liveResult}
 </strong>
                 </div>
+                <div className="memory-buttons">
+  <button onClick={memoryClear}>MC</button>
+  <button onClick={memoryRecall}>MR</button>
+  <button onClick={memoryAdd}>M+</button>
+  <button onClick={memorySubtract}>M−</button>
+  <button onClick={memoryStore}>MS</button>
+</div>
               </div>
               <AnimatePresence initial={false}>
   {scientificMode && (
@@ -281,11 +341,13 @@ const [defaultScientific, setDefaultScientific] = useState(false);
     <span className="eyebrow">02 / ACTIVITY</span>
     <div className="history-heading">
       <h3>History<span>.</span></h3>
-      {history.length > 0 && (
-        <button
+          {(history.length > 0 || unitHistory.length > 0) && (        <button
           className="clear-history"
           type="button"
-          onClick={clearHistory}
+          onClick={() => {
+          clearHistory();
+          clearUnitHistory();
+      }}
         >
           CLEAR ALL
         </button>
@@ -293,15 +355,17 @@ const [defaultScientific, setDefaultScientific] = useState(false);
     </div>
   </div>
 
-  <div className="history-list">
-    {history.length === 0 ? (
-      <div className="history-empty">
-        <History size={28} />
-        <h4>No calculations yet</h4>
-        <p>Your recent calculations will appear here.</p>
-      </div>
-    ) : (
-      history.map((item) => (
+  
+<div className="history-list">
+  {history.length === 0 && unitHistory.length === 0 ? (
+    <div className="history-empty">
+      <History size={28} />
+      <h4>No activity yet</h4>
+      <p>Your recent calculations and conversions will appear here.</p>
+    </div>
+  ) : (
+    <>
+  {history.slice(0, 7).map((item) => (
         <button
           className="history-item"
           key={item.id}
@@ -312,16 +376,36 @@ const [defaultScientific, setDefaultScientific] = useState(false);
             <span>{item.time}</span>
             <ArrowUpRight size={14} />
           </div>
+
           <span className="history-expression">
             {item.expression}
           </span>
+
           <strong className="history-result">
             = {item.result}
           </strong>
         </button>
-      ))
-    )}
-  </div>
+      ))}
+
+{unitHistory.slice(0, 7).map((item, index) => (        
+  <div
+          className="history-item unit-activity-item"
+          key={`unit-${index}`}
+        >
+          <div className="history-item-top">
+            <span>UNIT CONVERSION</span>
+            <ArrowLeftRight size={14} />
+          </div>
+
+          <span className="history-expression">
+            {item}
+          </span>
+        </div>
+      ))}
+    </>
+  )}
+</div>
+
 
   <div className="tech-card">
     <span className="eyebrow">BUILT WITH</span>
@@ -338,19 +422,22 @@ const [defaultScientific, setDefaultScientific] = useState(false);
 </aside>
 </div>
 )}
-
+{activePage === "converter" && (
+  <section className="page-panel converter-page">
+    <UnitConverter />
+  </section>
+)}
 {activePage === "history" && (
   <section className="page-panel history-page">
     <div className="page-panel-heading">
       <div>
         <span className="eyebrow">02 / ACTIVITY</span>
-        <h2>Calculation history<span>.</span></h2>
-        <p>Review and manage your previous calculations.</p>
+        <h2>Activity history<span>.</span></h2>
+        <p>Review and manage your calculations and conversions.</p>
       </div>
 
       <span className="history-count">
-        {history.length} {history.length === 1 ? "RECORD" : "RECORDS"}
-      </span>
+        {history.length + unitHistory.length} RECORDS      </span>
     </div>
 
     <div className="history-toolbar">
@@ -361,17 +448,25 @@ const [defaultScientific, setDefaultScientific] = useState(false);
         onChange={(e) => setHistorySearch(e.target.value)}
       />
 
-      {history.length > 0 && (
-        <button
-          className="clear-history"
-          type="button"
-          onClick={clearHistory}
-        >
-          CLEAR ALL
-        </button>
-      )}
+      {(history.length > 0 || unitHistory.length > 0) && (
+  <button
+    className="clear-history"
+    type="button"
+    onClick={() => {
+      clearHistory();
+      clearUnitHistory();
+    }}
+  >
+    CLEAR ALL HISTORY
+  </button>
+)}
     </div>
-
+    <div className="history-columns">
+  <div className="history-column">
+    <div className="history-category-heading">
+      <h3>Calculator History</h3>
+      <span>{history.length} calculations</span>
+    </div>
     <div className="full-history-list">
       {history.filter((item) =>
         `${item.expression} ${item.result}`
@@ -413,6 +508,48 @@ const [defaultScientific, setDefaultScientific] = useState(false);
           ))
       )}
     </div>
+    </div>
+    <div className="history-column">
+  <div className="history-category-heading">
+    <h3>Unit Converter History</h3>
+    <span>
+      {unitHistory.filter((item) =>
+        item.toLowerCase().includes(historySearch.toLowerCase())
+      ).length} conversions
+    </span>
+  </div>
+
+  <div className="full-history-list">
+    {unitHistory.filter((item) =>
+      item.toLowerCase().includes(historySearch.toLowerCase())
+    ).length === 0 ? (
+      <div className="history-empty">
+        <History size={28} />
+        <h4>No conversions found</h4>
+        <p>Your unit conversions will appear here.</p>
+      </div>
+    ) : (
+      unitHistory
+        .filter((item) =>
+          item.toLowerCase().includes(historySearch.toLowerCase())
+        )
+        .map((item, index) => (
+          <div
+            className="full-history-item unit-history-item"
+            key={`${item}-${index}`}
+          >
+            <div>
+              <span className="history-item-time">
+                UNIT CONVERSION
+              </span>
+              <strong>{item}</strong>
+            </div>
+          </div>
+        ))
+    )}
+  </div>
+</div>
+</div>
   </section>
 )}
 
